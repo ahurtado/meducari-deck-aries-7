@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDUCARI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, serif;
+    background: #ffffff;
+    color: #111;
+    line-height: 1.6;
+  }
+
+  .slide {
+    min-height: 100vh;
+    padding: 80px clamp(24px, 8vw, 120px);
+    max-width: 900px;
+    margin: 0 auto;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Nav dots */
+  #toc {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+  }
+  #toc a {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #ddd;
+    display: block;
+    border: 1px solid #bbb;
+    transition: background 0.2s;
+  }
+  #toc a.active, #toc a:hover { background: #111; }
+
+  /* Slide number */
+  .num {
+    font-family: monospace;
+    font-size: 11px;
+    color: #bbb;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  /* Typography */
+  h1 {
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: normal;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    font-size: clamp(28px, 4.5vw, 54px);
+    font-weight: normal;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+  }
+
+  .subtitle {
+    font-size: clamp(15px, 2vw, 20px);
+    color: #666;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  .body {
+    font-size: clamp(14px, 1.8vw, 18px);
+    color: #444;
+    max-width: 620px;
+    line-height: 1.75;
+    margin-bottom: 16px;
+  }
+
+  /* Tension items — S2 */
+  .tension-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 8px;
+    max-width: 680px;
+  }
+  .tension-item {
+    padding: 24px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .tension-item:last-child { border-bottom: none; }
+  .tension-item h3 {
+    font-size: clamp(15px, 2vw, 19px);
+    font-weight: normal;
+    color: #111;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  .tension-item p {
+    font-size: clamp(13px, 1.5vw, 15px);
+    color: #777;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* The question — S3 */
+  .big-question {
+    font-size: clamp(22px, 3.5vw, 42px);
+    font-weight: normal;
+    line-height: 1.3;
+    color: #111;
+    max-width: 680px;
+    font-style: italic;
+    border-left: 3px solid #111;
+    padding-left: 28px;
+    margin: 8px 0 32px;
+  }
+
+  /* Definition — S4 */
+  .definition {
+    font-size: clamp(17px, 2.5vw, 26px);
+    font-weight: normal;
+    line-height: 1.65;
+    color: #222;
+    max-width: 660px;
+    margin-bottom: 36px;
+  }
+  .definition strong { font-weight: bold; }
+
+  /* Armstrong — S5 */
+  .fact-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 12px;
+    max-width: 680px;
+  }
+  @media (max-width: 560px) { .fact-row { grid-template-columns: 1fr; } }
+  .fact {
+    border: 1px solid #ddd;
+    padding: 20px 22px;
+    border-radius: 3px;
+  }
+  .fact-label {
+    font-family: monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #bbb;
+    margin-bottom: 8px;
+  }
+  .fact h3 {
+    font-size: clamp(13px, 1.7vw, 16px);
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  .fact p {
+    font-size: clamp(12px, 1.4vw, 14px);
+    color: #666;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  /* Closing — S6 */
+  .closing-line {
+    font-size: clamp(20px, 3vw, 36px);
+    font-weight: normal;
+    line-height: 1.4;
+    color: #111;
+    max-width: 600px;
+    margin-bottom: 40px;
+  }
+  .closing-note {
+    font-size: clamp(13px, 1.5vw, 16px);
+    color: #999;
+    font-style: italic;
+  }
+
+  @media (max-width: 600px) {
+    .slide { padding: 60px 24px; }
+  }
+
+  /* Password gate */
+  #password-gate {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    gap: 16px;
+    padding: 40px 24px;
+  }
+  #password-gate h2 {
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: normal;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  #password-gate p {
+    font-size: 15px;
+    color: #999;
+    margin-bottom: 8px;
+  }
+  #pw-input {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 12px 18px;
+    width: 100%;
+    max-width: 320px;
+    outline: none;
+    text-align: center;
+    letter-spacing: 0.06em;
+    color: #111;
+  }
+  #pw-input:focus { border-color: #111; }
+  #pw-submit {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 12px 32px;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+    transition: background 0.2s;
+  }
+  #pw-submit:hover { background: #333; }
+  #pw-error {
+    display: none;
+    font-size: 13px;
+    color: #c00;
+  }
+  #deck-content { display: none; }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="password-gate">
+  <h2>MEDUCARI</h2>
+  <p>Documento confidencial · Ingresa la contraseña para continuar</p>
+  <input id="pw-input" type="password" placeholder="contraseña" autocomplete="off" autofocus />
+  <button id="pw-submit">Entrar</button>
+  <span id="pw-error">Contraseña incorrecta</span>
+</div>
+
+<!-- DECK CONTENT -->
+<div id="deck-content">
+
+<nav id="toc">
+  <a href="#s1"></a>
+  <a href="#s2"></a>
+  <a href="#s3"></a>
+  <a href="#s4"></a>
+  <a href="#s5"></a>
+  <a href="#s6"></a>
+</nav>
+
+
+<!-- S1 PORTADA -->
+<section class="slide" id="s1">
+  <div class="num">Confidencial · 2026</div>
+  <h1>MEDUCARI</h1>
+  <p class="subtitle">¿Qué pasaría si cada peso invertido en promoción médica pudiera medirse por lo que el médico realmente aprendió?</p>
+</section>
+
+
+<!-- S2 LA TENSIÓN -->
+<section class="slide" id="s2">
+  <div class="num">01</div>
+  <h2>Algo no cuadra en cómo la industria se relaciona con los médicos</h2>
+  <div class="tension-list">
+    <div class="tension-item">
+      <h3>Los laboratorios invierten sin poder medir el impacto real</h3>
+      <p>Hay muchas formas de invertir en la relación con el médico — algunas más formales, otras más cotidianas. Pero en casi ninguna existe una métrica objetiva de cuánto entiende y retiene el médico sobre el producto.</p>
+    </div>
+    <div class="tension-item">
+      <h3>Los médicos necesitan actualización continua pero tienen poco tiempo y recursos</h3>
+      <p>La recertificación es obligatoria en México. Los cursos acreditados son caros y difíciles de agendar. La brecha entre lo que existe y lo que necesitan es real.</p>
+    </div>
+    <div class="tension-item">
+      <h3>La línea entre educación y promoción se ha vuelto incómoda para todos</h3>
+      <p>Reguladores, médicos y la propia industria reconocen que los modelos actuales mezclan incentivos que deberían estar separados. Esa incomodidad no desaparece sola.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- S3 LA PREGUNTA -->
+<section class="slide" id="s3">
+  <div class="num">02</div>
+  <h2>Una pregunta que la industria todavía no sabe responder bien</h2>
+  <p class="big-question">¿Cómo sabe un laboratorio que el médico realmente entendió — y no solo que estuvo presente?</p>
+  <p class="body">Con los mecanismos actuales, no hay forma objetiva de saberlo. Se puede medir la asistencia, el tiempo en pantalla, la firma en una lista. Pero la comprensión real del contenido médico — esa no se mide. Y sin esa medición, tampoco se puede mejorar.</p>
+</section>
+
+
+<!-- S4 QUÉ ES MEDUCARI -->
+<section class="slide" id="s4">
+  <div class="num">03</div>
+  <h2>Lo que estamos construyendo</h2>
+  <p class="definition">MEDUCARI es una plataforma donde los laboratorios convierten su material científico en educación médica continua certificada — y pagan <strong>únicamente</strong> por el tiempo de atención verificado y la comprensión demostrada por el médico.</p>
+  <p class="body">Puede operar sobre presupuesto educativo existente — congresos, cursos, simposios — o sobre cualquier otro presupuesto destinado a construir relación con el médico. En ambos casos, el resultado es el mismo: una métrica real de lo que el médico aprendió, en lugar de una estimación de lo que pudo haber visto.</p>
+  <p class="body">El pago nunca está vinculado a prescripción — solo a aprendizaje. No es promoción disfrazada de educación. Es educación que el laboratorio hace posible.</p>
+</section>
+
+
+<!-- S5 ARMSTRONG -->
+<section class="slide" id="s5">
+  <div class="num">04</div>
+  <h2>Ya existe un laboratorio que apostó por esto</h2>
+  <p class="body">Laboratorios Armstrong inició el piloto con MEDUCARI en su área de traumatología. No como experimento — como su modelo de relacionamiento médico para 2026.</p>
+  <div class="fact-row">
+    <div class="fact">
+      <div class="fact-label">Productos en piloto</div>
+      <h3>Recoveron y Cuyulid</h3>
+      <p>Contenido científico transformado en módulos educativos certificables, validados por KOLs en traumatología.</p>
+    </div>
+    <div class="fact">
+      <div class="fact-label">Estrategia</div>
+      <h3>KOLs como primer paso</h3>
+      <p>Cinco líderes de opinión en traumatología validan el contenido antes del rollout a la base completa de médicos.</p>
+    </div>
+    <div class="fact">
+      <div class="fact-label">Go-live</div>
+      <h3>Mayo 2026</h3>
+      <p>Previo a la Copa Mundial FIFA 2026 — con dashboard de impacto activo desde el primer día.</p>
+    </div>
+    <div class="fact">
+      <div class="fact-label">Lo que cambia</div>
+      <h3>De gasto a evidencia</h3>
+      <p>Armstrong dejará de estimar el impacto de lo que invierte en su relación con médicos para empezar a medirlo.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- S6 CIERRE -->
+<section class="slide" id="s6">
+  <div class="num">05</div>
+  <p class="closing-line">Esto apenas empieza. Y los laboratorios que entren primero van a definir cómo se hace esto en México.</p>
+  <p class="body">No hay una propuesta sobre la mesa hoy. Hay una conversación que vale la pena tener.</p>
+  <p class="closing-note">meducari.com</p>
+</section>
+
+</div><!-- /deck-content -->
+
+
+<script>
+  (function() {
+    const correct = 'limon-oso-mapache';
+    const gate = document.getElementById('password-gate');
+    const deck = document.getElementById('deck-content');
+
+    function unlock() {
+      gate.style.display = 'none';
+      deck.style.display = 'block';
+    }
+
+    if (sessionStorage.getItem('meducari_auth') === '1') { unlock(); return; }
+
+    document.getElementById('pw-submit').addEventListener('click', function() {
+      const val = document.getElementById('pw-input').value.trim();
+      if (val === correct) {
+        sessionStorage.setItem('meducari_auth', '1');
+        unlock();
+      } else {
+        document.getElementById('pw-error').style.display = 'block';
+        document.getElementById('pw-input').value = '';
+        document.getElementById('pw-input').focus();
+      }
+    });
+
+    document.getElementById('pw-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('pw-submit').click();
+    });
+  })();
+
+  // Scroll nav
+  const sections = document.querySelectorAll('.slide');
+  const links = document.querySelectorAll('#toc a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`#toc a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
